@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.local
+.claude/
+.DS_Store
+# Exports Moja : données personnelles des joueurs, jamais dans le dépôt.
+*.xlsx
+*.xls
+*.csv
