@@ -1,22 +1,33 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { getPlayer, type Player } from '../lib/db';
+  import { getPlayer, getTournament, listTemplates, type Player, type Template } from '../lib/db';
   import { amounts } from '../lib/moja';
   import { formatPhone } from '../lib/phone';
   import { mailLink } from '../lib/mail';
-  import { smsLink } from '../lib/sms';
-  import { back } from '../lib/state.svelte';
+  import { render, smsLink } from '../lib/sms';
+  import { back, push } from '../lib/state.svelte';
   import { euros } from '../lib/text';
+  import Sheet from '../components/Sheet.svelte';
 
   let { id }: { id: string } = $props();
 
   let player = $state<Player | null>(null);
+  let tournamentName = $state('');
+  let templates = $state<Template[]>([]);
   let loaded = $state(false);
 
   onMount(async () => {
     player = (await getPlayer(id)) ?? null;
+    if (player) tournamentName = (await getTournament(player.tournamentId))?.name ?? '';
+    templates = await listTemplates();
     loaded = true;
   });
+
+  /** Choix du message pré-écrit avant d'ouvrir Messages. */
+  let choosing = $state(false);
+  const canSms = $derived(!!player?.phone && player.phone.kind !== 'fixed');
+  /** Messages pré-écrits remplis avec les données de ce joueur. */
+  const ready = $derived(player ? templates.map((t) => ({ t, text: render(t.body, player!, tournamentName).text })) : []);
 
   const money = $derived(player ? amounts(player) : null);
 
@@ -57,8 +68,7 @@
       </div>
       <div class="actions">
         <a class="btn primary" class:off={!player.phone} href={player.phone ? `tel:${player.phone.e164}` : undefined}>Appeler</a>
-        <a class="btn primary" class:off={!player.phone || player.phone.kind === 'fixed'}
-          href={player.phone && player.phone.kind !== 'fixed' ? smsLink(player.phone.e164) : undefined}>SMS</a>
+        <button class="primary" disabled={!canSms} onclick={() => (choosing = true)}>SMS</button>
         <a class="btn" class:off={!player.email} href={player.email ? mailLink([player.email]) : undefined}>E-mail</a>
       </div>
       {#if player.email}<p class="muted small">{player.email}</p>{/if}
@@ -103,7 +113,44 @@
   {/if}
 </div>
 
+{#if choosing && player?.phone}
+  <Sheet title="SMS à {player.firstName} {player.lastName}" onClose={() => (choosing = false)}>
+    <p class="muted small hint">Choisissez un message : Messages s'ouvre avec le texte prêt, à compléter si besoin.</p>
+    {#each ready as r (r.t.id)}
+      <a class="choice" href={smsLink(player.phone.e164, r.text)} onclick={() => (choosing = false)}>
+        <strong>{r.t.name}</strong>
+        <span>{r.text}</span>
+      </a>
+    {/each}
+    <a class="choice" href={smsLink(player.phone.e164)} onclick={() => (choosing = false)}>
+      <strong>Message vide</strong>
+      <span>Écrire le texte directement dans Messages.</span>
+    </a>
+    <button class="ghost" onclick={() => { choosing = false; push({ name: 'templates' }); }}>Gérer les messages pré-écrits</button>
+  </Sheet>
+{/if}
+
 <style>
+  .hint {
+    margin-bottom: 10px;
+  }
+  .choice {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 14px;
+    margin-bottom: 8px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+  }
+  .choice span {
+    color: var(--muted);
+    font-size: 14px;
+    white-space: pre-wrap;
+  }
   .title {
     font-size: 19px;
   }

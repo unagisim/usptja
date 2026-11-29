@@ -82,6 +82,8 @@
     </div>
   {/if}
 
+  <button class="wide" onclick={() => push({ name: 'templates' })}>Messages pré-écrits (SMS)</button>
+
   {#if pwa.canInstall}
     <button class="wide" onclick={install}>Installer l'application sur l'écran d'accueil</button>
   {/if}

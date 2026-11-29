@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import { db, getTournament, type Player, type Tournament } from '../lib/db';
+  import { db, getTournament, listTemplates, type Player, type Template, type Tournament } from '../lib/db';
   import { formatPhone } from '../lib/phone';
   import { chunks, hasVariables, isMobile, render, smsLink, VARIABLES } from '../lib/sms';
-  import { back } from '../lib/state.svelte';
+  import { back, push } from '../lib/state.svelte';
   import { fold } from '../lib/text';
 
   let { tournamentId, playerIds }: { tournamentId: string; playerIds: string[] } = $props();
@@ -19,9 +19,20 @@
   let body = $state('');
   let mode = $state<'group' | 'each'>('group');
 
+  let templates = $state<Template[]>([]);
+  /** Applique un message pré-écrit ; un message personnalisé passe en envoi un par un. */
+  function useTemplate(tid: string) {
+    const t = templates.find((x) => x.id === tid);
+    if (!t) return;
+    body = t.body;
+    mode = hasVariables(t.body) ? 'each' : 'group';
+    idx = 0;
+  }
+
   onMount(async () => {
     tournament = (await getTournament(tournamentId)) ?? null;
     players = (await db.players.bulkGet(playerIds)).filter((p): p is Player => !!p);
+    templates = await listTemplates();
     try {
       const saved = localStorage.getItem(draftKey);
       if (saved) {
@@ -110,6 +121,16 @@
     </div>
 
     <div class="card stack">
+      <div>
+        <label for="tpl">Message pré-écrit</label>
+        <div class="row">
+          <select id="tpl" onchange={(e) => { useTemplate(e.currentTarget.value); e.currentTarget.value = ''; }}>
+            <option value="">Choisir un message…</option>
+            {#each templates as t (t.id)}<option value={t.id}>{t.name}</option>{/each}
+          </select>
+          <button class="ghost" onclick={() => push({ name: 'templates' })}>Gérer</button>
+        </div>
+      </div>
       <div>
         <label for="body">Message</label>
         <textarea id="body" bind:this={textarea} bind:value={body} rows="5"

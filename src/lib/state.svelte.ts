@@ -29,6 +29,7 @@ export type Route =
   | { name: 'tournament'; id: string }
   | { name: 'player'; id: string }
   | { name: 'sms'; tournamentId: string; playerIds: string[] }
+  | { name: 'templates' }
   | { name: 'settings' };
 
 export const nav = $state({ stack: [{ name: 'home' }] as Route[] });

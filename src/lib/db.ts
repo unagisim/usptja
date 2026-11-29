@@ -22,6 +22,35 @@ export interface Player extends PlayerData {
   tournamentId: string;
 }
 
+/** Message pré-écrit pour les SMS, avec ou sans données du joueur ({prénom}…). */
+export interface Template {
+  id: string;
+  name: string;
+  body: string;
+  updatedAt: number;
+}
+
+/** Exemples proposés au départ, modifiables et supprimables. */
+export const DEFAULT_TEMPLATES: Pick<Template, 'name' | 'body'>[] = [
+  {
+    name: 'Convocation',
+    body: 'Bonjour {prénom}, votre match ({tableau}) du tournoi {tournoi} est prévu le ... à ... Merci de confirmer votre présence par retour de SMS.',
+  },
+  {
+    name: 'Retard (pluie)',
+    body: 'Bonjour {prénom}, en raison de la pluie, les matchs du tournoi {tournoi} sont retardés. Nouvel horaire : ...',
+  },
+  {
+    name: 'Appel au court',
+    body: 'Bonjour {prénom}, votre match va commencer : merci de vous présenter à la table du juge-arbitre.',
+  },
+];
+
+const defaultTemplates = (): Template[] => {
+  const now = Date.now();
+  return DEFAULT_TEMPLATES.map((t, i) => ({ ...t, id: uid(), updatedAt: now - i }));
+};
+
 export type Theme = 'auto' | 'light' | 'dark' | 'sun';
 
 export interface Settings {
@@ -41,6 +70,7 @@ class AppDB extends Dexie {
   tournaments!: EntityTable<Tournament, 'id'>;
   players!: EntityTable<Player, 'id'>;
   settings!: EntityTable<Settings, 'id'>;
+  templates!: EntityTable<Template, 'id'>;
 
   constructor() {
     super('usptja');
@@ -64,6 +94,14 @@ class AppDB extends Dexie {
             delete s.signature;
           }),
       );
+    // Version 3 : messages pré-écrits pour les SMS envoyés par l'application Messages.
+    this.version(3)
+      .stores({ templates: 'id, updatedAt' })
+      .upgrade((tx) => tx.table('templates').bulkAdd(defaultTemplates()));
+    // Première installation : les exemples sont créés avec la base.
+    this.on('populate', (tx) => {
+      void tx.table('templates').bulkAdd(defaultTemplates());
+    });
   }
 }
 
@@ -134,6 +172,18 @@ export async function deleteAllTournaments(): Promise<void> {
     await db.tournaments.clear();
   });
 }
+
+// --- Messages pré-écrits ---
+
+export const listTemplates = () => db.templates.orderBy('updatedAt').reverse().toArray();
+
+export async function saveTemplate(t: Pick<Template, 'name' | 'body'> & { id?: string }): Promise<string> {
+  const id = t.id ?? uid();
+  await db.templates.put(plain({ id, name: t.name, body: t.body, updatedAt: Date.now() }));
+  return id;
+}
+
+export const deleteTemplate = (id: string) => db.templates.delete(id);
 
 /** Tournoi terminé depuis plus de `days` jours. */
 export function isStale(t: Tournament, days: number, now = Date.now()): boolean {

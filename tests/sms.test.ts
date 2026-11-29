@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { chunks, hasVariables, isIOS, render, smsLink } from '../src/lib/sms';
 import { normalizePhone } from '../src/lib/phone';
 import type { PlayerData } from '../src/lib/moja';
+import { DEFAULT_TEMPLATES } from '../src/lib/db';
 
 const paul: PlayerData = {
   key: 'L1',
@@ -57,6 +58,14 @@ describe('texte personnalisé', () => {
     expect(r.empty).toEqual(['club']);
     expect(r.unknown).toEqual(['prenon']);
     expect(r.text).toBe('Club :, {prenon}');
+  });
+
+  it('les messages pré-écrits fournis n’utilisent que des données connues', () => {
+    for (const t of DEFAULT_TEMPLATES) {
+      const r = render(t.body, { ...paul, club: 'TC' }, 'Open');
+      expect(r.unknown, t.name).toEqual([]);
+      expect(r.empty, t.name).toEqual([]);
+    }
   });
 
   it('repère un texte personnalisé', () => {

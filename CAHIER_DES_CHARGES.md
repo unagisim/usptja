@@ -31,6 +31,7 @@ Cadre de la V1 :
 | Filtres (prénom, nom, sexe, classement, tableau, club, statut) | ✅ | | |
 | Appel, SMS et e-mail depuis la fiche ; e-mail groupé | ✅ | | |
 | SMS groupé ou personnalisé un par un, par l'application Messages | ✅ | | |
+| Messages pré-écrits, proposés depuis la fiche et la sélection | ✅ | | |
 | Suppression des données d'un tournoi | ✅ | | |
 | Notes et statut par joueur (convoqué, prévenu, forfait…) | | ✅ | |
 | Verrouillage de l'application par code | | | ✅ |
@@ -87,6 +88,9 @@ Les SMS partent de l'application Messages du téléphone, depuis le numéro et l
 
 - **Groupé :** un même texte pour tous les joueurs sélectionnés (sans les numéros fixes ou absents, qui sont signalés). Les joueurs sont répartis en paquets de 20 destinataires au plus, un SMS par paquet. Sur Android, Messages doit être réglé sur l'envoi individuel des messages de groupe, pour que chacun reçoive un SMS normal sans voir les autres.
 - **Personnalisé, un par un :** le texte contient des données du joueur, insérées par des boutons : `{prénom}`, `{nom}`, `{civilité}`, `{classement}`, `{club}`, `{tableau}`, `{tournoi}`. L'écran montre le message réel de chaque joueur et ouvre Messages pour lui ; au retour, le joueur suivant s'affiche. Une donnée vide ou un nom mal orthographié sont signalés.
+- **Messages pré-écrits :** l'utilisateur les crée, modifie et supprime (accueil ➜ « Messages pré-écrits (SMS) »), avec ou sans données du joueur. Trois exemples sont fournis : Convocation, Retard (pluie), Appel au court. Les « ... » sont à compléter au moment de l'envoi.
+  - **Depuis la fiche d'un joueur,** le bouton `SMS` propose la liste des messages, déjà remplis avec ses données, et « Message vide » ; Messages s'ouvre avec le texte choisi.
+  - **Depuis une sélection,** la liste « Message pré-écrit » remplit le texte ; un message avec des données du joueur passe en envoi un par un.
 - **Brouillon :** le texte en cours est gardé sur l'appareil, par tournoi.
 - **Sur PC :** le lien n'ouvre que l'application de SMS de Windows reliée au téléphone ; l'usage prévu est sur téléphone.
 
@@ -99,6 +103,6 @@ Les SMS partent de l'application Messages du téléphone, depuis le numéro et l
 
 ## 7. Technique
 
-- **Base locale (Dexie) :** tournois, joueurs, réglages. La version 2 de la base supprime les messages types, l'historique des SMS et la clé httpSMS des installations existantes.
+- **Base locale (Dexie) :** tournois, joueurs, messages pré-écrits, réglages. La version 2 de la base supprime l'historique des SMS et la clé httpSMS des installations existantes ; la version 3 ajoute les messages pré-écrits, avec les exemples.
 - **Tests (Vitest) :** lecture des fichiers Moja, normalisation des numéros, recherche, filtres, liens SMS et e-mail, texte personnalisé.
 - **Hébergement :** comme USPTA (GitHub Pages).
