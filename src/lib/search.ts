@@ -3,8 +3,9 @@
 // 06/23/45/25/52, +33 6 23 45 25 52, 0033623452552…
 
 import { parsePhoneNumberFromString } from 'libphonenumber-js/max';
-import type { PlayerData } from './moja';
-import { matchesWords } from './text';
+import { eventsOf, type PlayerData } from './moja';
+import { isRanking, normalizeRanking } from './ranking';
+import { fold } from './text';
 
 /** Formes d'un numéro à comparer, en chiffres seuls : international (33623452552) et national (0623452552). */
 export function phoneKeys(p: Pick<PlayerData, 'phone' | 'phoneRaw'>): string[] {
@@ -36,12 +37,29 @@ export function numericQuery(query: string): string | null {
   return digits.length >= 3 ? digits : null;
 }
 
-/** Le joueur correspond-il à la recherche ? */
+/** Mots qui désignent le sexe du joueur dans la recherche. */
+const SEX_WORDS: Record<string, string> = { 'M.': 'messieurs homme hommes masculin', Mme: 'dames dame femme femmes feminin' };
+
+/** Texte dans lequel on cherche : identité, licence, club, tableaux (épreuves) et sexe. */
+function haystack(p: PlayerData): string {
+  return fold(
+    [p.lastName, p.firstName, p.licence, p.club, ...eventsOf(p), SEX_WORDS[p.civility] ?? ''].join(' '),
+  );
+}
+
+/**
+ * Le joueur correspond-il à la recherche ? Chaque mot doit être trouvé. Un mot qui est un
+ * classement (15/2, 30, NC) désigne exactement ce classement : « 30 » ne trouve pas les 30/1.
+ */
 export function matchesPlayer(p: PlayerData, query: string, keys: string[] = phoneKeys(p)): boolean {
   const digits = numericQuery(query);
   if (digits !== null) {
     if (p.licence.replace(/\D/g, '').includes(digits)) return true;
     return keys.some((k) => k.includes(digits));
   }
-  return matchesWords(`${p.lastName} ${p.firstName} ${p.licence} ${p.club} ${p.ranking}`, query);
+  const words = query.split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const h = haystack(p);
+  const ranking = normalizeRanking(p.ranking || 'NC');
+  return words.every((w) => (isRanking(w) ? normalizeRanking(w) === ranking : h.includes(fold(w))));
 }

@@ -12,10 +12,11 @@
   } from '../lib/db';
   import { amounts, eventsOf } from '../lib/moja';
   import { formatPhone } from '../lib/phone';
-  import { byRanking } from '../lib/ranking';
+  import { byRanking, rankValue } from '../lib/ranking';
   import { mailLink } from '../lib/sms';
   import { back, push } from '../lib/state.svelte';
   import { matchesPlayer, phoneKeys } from '../lib/search';
+  import { activeCount, emptyFilters, matchesFilters, rankingOf, sexOf, type Filters } from '../lib/filters';
   import { fold } from '../lib/text';
   import Sheet from '../components/Sheet.svelte';
   import MessageList from '../components/MessageList.svelte';
@@ -38,17 +39,16 @@
 
   // --- Recherche, filtres, tri ---
   let query = $state('');
-  let event = $state('');
-  let club = $state('');
-  let status = $state('');
-  let onlyNoPhone = $state(false);
-  let onlyToPay = $state(false);
-  let sort = $state<'name' | 'ranking' | 'club'>('name');
+  let f = $state<Filters>(emptyFilters());
+  let sort = $state<'name' | 'firstName' | 'ranking' | 'club'>('name');
   let showFilters = $state(false);
 
   const events = $derived([...new Set(players.flatMap(eventsOf))].sort());
   const clubs = $derived([...new Set(players.map((p) => p.club).filter(Boolean))].sort((a, b) => fold(a).localeCompare(fold(b))));
   const statuses = $derived([...new Set(players.flatMap((p) => p.entries.map((e) => e.status)).filter(Boolean))].sort());
+  /** Classements présents dans le tournoi, du plus faible au meilleur. */
+  const rankings = $derived([...new Set(players.map(rankingOf))].sort((a, b) => rankValue(a) - rankValue(b)));
+  const hasSexes = $derived(players.some((p) => sexOf(p)));
 
   const nameKey = (p: Player) => fold(`${p.lastName} ${p.firstName}`);
   /** Formes de chaque numéro, calculées une fois pour la recherche. */
@@ -56,22 +56,18 @@
   const filtered = $derived(
     players
       .filter((p) => matchesPlayer(p, query, keys.get(p.id)))
-      .filter((p) => !event || eventsOf(p).includes(event))
-      .filter((p) => !club || p.club === club)
-      .filter((p) => !status || p.entries.some((e) => e.status === status))
-      .filter((p) => !onlyNoPhone || !p.phone || p.phone.kind === 'fixed')
-      .filter((p) => !onlyToPay || amounts(p).remaining > 0)
+      .filter((p) => matchesFilters(p, f))
       .sort((a, b) => {
+        if (sort === 'firstName') return fold(`${a.firstName} ${a.lastName}`).localeCompare(fold(`${b.firstName} ${b.lastName}`));
         if (sort === 'ranking') return byRanking(a.ranking, b.ranking) || nameKey(a).localeCompare(nameKey(b));
         if (sort === 'club') return fold(a.club).localeCompare(fold(b.club)) || nameKey(a).localeCompare(nameKey(b));
         return nameKey(a).localeCompare(nameKey(b));
       }),
   );
-  const activeFilters = $derived([event, club, status].filter(Boolean).length + (onlyNoPhone ? 1 : 0) + (onlyToPay ? 1 : 0));
+  const activeFilters = $derived(activeCount(f));
 
   function resetFilters() {
-    event = club = status = '';
-    onlyNoPhone = onlyToPay = false;
+    f = emptyFilters();
   }
 
   // --- Sélection ---
@@ -153,7 +149,13 @@
 
     {#if tab === 'players'}
       <div class="row search">
-        <input type="search" bind:value={query} placeholder="Nom, téléphone, licence, club…" aria-label="Rechercher un joueur" autocomplete="off" />
+        <input
+          type="search"
+          bind:value={query}
+          placeholder="Nom, tél., club, 15/2…"
+          aria-label="Rechercher un joueur"
+          autocomplete="off"
+        />
         <button class="ghost" aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>
           Filtres{activeFilters ? ` (${activeFilters})` : ''}
         </button>
@@ -161,18 +163,51 @@
 
       {#if showFilters}
         <div class="card stack filters">
+          <div class="grid2">
+            <div>
+              <label for="f-first">Prénom</label>
+              <input id="f-first" bind:value={f.firstName} autocomplete="off" />
+            </div>
+            <div>
+              <label for="f-last">Nom</label>
+              <input id="f-last" bind:value={f.lastName} autocomplete="off" />
+            </div>
+          </div>
+          {#if hasSexes}
+            <div>
+              <span class="lbl">Sexe</span>
+              <div class="seg">
+                <button aria-pressed={f.sex === ''} onclick={() => (f.sex = '')}>Tous</button>
+                <button aria-pressed={f.sex === 'M'} onclick={() => (f.sex = 'M')}>Messieurs</button>
+                <button aria-pressed={f.sex === 'F'} onclick={() => (f.sex = 'F')}>Dames</button>
+              </div>
+            </div>
+          {/if}
+          <div>
+            <span class="lbl">Classement</span>
+            <div class="grid2">
+              <select bind:value={f.rankFrom} aria-label="Classement minimum">
+                <option value="">De : tous</option>
+                {#each rankings as r (r)}<option value={r}>De {r}</option>{/each}
+              </select>
+              <select bind:value={f.rankTo} aria-label="Classement maximum">
+                <option value="">À : tous</option>
+                {#each rankings as r (r)}<option value={r}>À {r}</option>{/each}
+              </select>
+            </div>
+          </div>
           {#if events.length > 1}
             <div>
-              <label for="f-event">Épreuve</label>
-              <select id="f-event" bind:value={event}>
-                <option value="">Toutes</option>
+              <label for="f-event">Tableau</label>
+              <select id="f-event" bind:value={f.event}>
+                <option value="">Tous</option>
                 {#each events as e (e)}<option value={e}>{e}</option>{/each}
               </select>
             </div>
           {/if}
           <div>
             <label for="f-club">Club</label>
-            <select id="f-club" bind:value={club}>
+            <select id="f-club" bind:value={f.club}>
               <option value="">Tous</option>
               {#each clubs as c (c)}<option value={c}>{c}</option>{/each}
             </select>
@@ -180,18 +215,19 @@
           {#if statuses.length > 1}
             <div>
               <label for="f-status">Statut</label>
-              <select id="f-status" bind:value={status}>
+              <select id="f-status" bind:value={f.status}>
                 <option value="">Tous</option>
                 {#each statuses as s (s)}<option value={s}>{s}</option>{/each}
               </select>
             </div>
           {/if}
-          <label class="check"><input type="checkbox" bind:checked={onlyNoPhone} /> Sans numéro de portable</label>
-          <label class="check"><input type="checkbox" bind:checked={onlyToPay} /> Reste à payer</label>
+          <label class="check"><input type="checkbox" bind:checked={f.noPhone} /> Sans numéro de portable</label>
+          <label class="check"><input type="checkbox" bind:checked={f.toPay} /> Reste à payer</label>
           <div>
             <label for="f-sort">Trier par</label>
             <select id="f-sort" bind:value={sort}>
               <option value="name">Nom</option>
+              <option value="firstName">Prénom</option>
               <option value="ranking">Classement</option>
               <option value="club">Club</option>
             </select>
@@ -302,6 +338,15 @@
   }
   .filters {
     margin-bottom: 10px;
+  }
+  .lbl {
+    display: block;
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .seg button {
+    flex: 1;
   }
   .listhead {
     margin-bottom: 8px;

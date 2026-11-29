@@ -73,10 +73,11 @@ Cadre de la V1 :
 
 ### 4.2 Joueurs
 - **Liste :** nom, prénom, classement, club, épreuves. Une icône signale un joueur sans téléphone.
-- **Recherche :** sans tenir compte des accents ni des majuscules, sur le nom, le prénom, la licence, le club et le classement.
+- **Recherche :** sans tenir compte des accents ni des majuscules, sur le nom, le prénom, la licence, le club, le tableau (épreuve) et le sexe (« dames », « femme », « messieurs », « homme »). Plusieurs mots se combinent : « dames 15/2 ».
+- **Recherche par classement :** un classement tapé seul désigne exactement ce classement : « 30 » trouve les 30, pas les 30/1 ; « NC » trouve les non classés.
 - **Recherche par téléphone :** un numéro se retrouve quelle que soit la façon dont il est écrit, dans la recherche comme dans Moja : `06.23.45.25.52`, `0623452552`, `06/23/45/25/52`, `06 23 45 25 52`, `+33 6 23 45 25 52`, `+33 (0)6…`, `0033 6…`. Un début ou une fin de numéro suffit (`06 23 45`, `25 52`). Même chose pour les numéros étrangers (`+32 470…` ou `0470…`) et d'outre-mer.
-- **Filtres :** épreuve, club, classement, joueurs sans téléphone.
-- **Tri :** nom, classement, club.
+- **Filtres :** prénom, nom (une partie suffit, sans accents), sexe (Messieurs ou Dames, déduit du tableau), plage de classements (de 30/1 à 15/2, par exemple), tableau, club, statut, joueurs sans portable, reste à payer. Les filtres se combinent ; le bouton indique combien sont actifs.
+- **Tri :** nom, prénom, classement, club.
 - **Sélection multiple :** pour envoyer un SMS groupé à des joueurs choisis, à une épreuve entière ou à toute la liste filtrée.
 
 ### 4.3 Fiche joueur

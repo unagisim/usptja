@@ -5,9 +5,15 @@ const ORDER = [
   '5/6', '4/6', '3/6', '2/6', '1/6', '0', '-2/6', '-4/6', '-15', '-30',
 ];
 
+/** Écriture commune d'un classement : « 15/2  » → « 15/2 », « nc » → « NC ». */
+export const normalizeRanking = (r: string) => r.trim().toUpperCase().replace(/\s+/g, '');
+
+/** Le texte est-il un classement FFT (15/2, NC, -2/6, N60…) ? */
+export const isRanking = (r: string) => rankValue(r) >= 0;
+
 /** Rang d'un classement : plus il est grand, meilleur est le joueur. Numérotés (N60, T…) en tête. */
 export function rankValue(r: string): number {
-  const s = r.trim().toUpperCase().replace(/\s+/g, '');
+  const s = normalizeRanking(r);
   const i = ORDER.indexOf(s);
   if (i >= 0) return i;
   const n = s.match(/^[NT]°?(\d+)$/);
