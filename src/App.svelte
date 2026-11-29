@@ -6,6 +6,7 @@
   import TournamentScreen from './screens/TournamentScreen.svelte';
   import PlayerScreen from './screens/PlayerScreen.svelte';
   import SettingsScreen from './screens/SettingsScreen.svelte';
+  import SmsScreen from './screens/SmsScreen.svelte';
 
   onMount(initNav);
 
@@ -21,6 +22,8 @@
     <TournamentScreen id={route.id} />
   {:else if route.name === 'player'}
     <PlayerScreen id={route.id} />
+  {:else if route.name === 'sms'}
+    <SmsScreen tournamentId={route.tournamentId} playerIds={route.playerIds} />
   {:else}
     <SettingsScreen />
   {/if}

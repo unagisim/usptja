@@ -4,6 +4,7 @@
   import { amounts } from '../lib/moja';
   import { formatPhone } from '../lib/phone';
   import { mailLink } from '../lib/mail';
+  import { smsLink } from '../lib/sms';
   import { back } from '../lib/state.svelte';
   import { euros } from '../lib/text';
 
@@ -56,6 +57,8 @@
       </div>
       <div class="actions">
         <a class="btn primary" class:off={!player.phone} href={player.phone ? `tel:${player.phone.e164}` : undefined}>Appeler</a>
+        <a class="btn primary" class:off={!player.phone || player.phone.kind === 'fixed'}
+          href={player.phone && player.phone.kind !== 'fixed' ? smsLink(player.phone.e164) : undefined}>SMS</a>
         <a class="btn" class:off={!player.email} href={player.email ? mailLink([player.email]) : undefined}>E-mail</a>
       </div>
       {#if player.email}<p class="muted small">{player.email}</p>{/if}
@@ -121,7 +124,7 @@
   }
   .actions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr;
     gap: 8px;
   }
   .btn {

@@ -9,9 +9,9 @@ USPTJA est une PWA (application web installable), utilisable sur smartphone, tab
 - **importer** la liste des joueurs exportée de Moja ;
 - **consulter** les tournois et les joueurs avec toutes leurs données : téléphone, e-mail, classement, club, tableaux… ;
 - **retrouver** un joueur en un instant : par son nom, son numéro de téléphone (quelle que soit sa notation), son classement, son tableau, son club ou son sexe ;
-- **contacter** les joueurs : appel ou e-mail.
+- **contacter** les joueurs : appel, e-mail ou SMS envoyé depuis l'application Messages du téléphone.
 
-L'envoi de SMS (httpSMS, messages types) a été abandonné, ainsi que la gestion du reste à payer.
+L'envoi automatique de SMS par httpSMS a été abandonné, ainsi que la gestion du reste à payer.
 
 Cadre de la V1 :
 
@@ -29,7 +29,8 @@ Cadre de la V1 :
 | Liste des tournois, liste et fiche des joueurs | ✅ | | |
 | Recherche (nom, téléphone, classement, tableau, club, sexe) | ✅ | | |
 | Filtres (prénom, nom, sexe, classement, tableau, club, statut) | ✅ | | |
-| Appel et e-mail depuis la fiche ; e-mail groupé | ✅ | | |
+| Appel, SMS et e-mail depuis la fiche ; e-mail groupé | ✅ | | |
+| SMS groupé ou personnalisé un par un, par l'application Messages | ✅ | | |
 | Suppression des données d'un tournoi | ✅ | | |
 | Notes et statut par joueur (convoqué, prévenu, forfait…) | | ✅ | |
 | Verrouillage de l'application par code | | | ✅ |
@@ -74,21 +75,30 @@ Cadre de la V1 :
 - **Recherche par téléphone :** un numéro se retrouve quelle que soit la façon dont il est écrit, dans la recherche comme dans Moja : `06.23.45.25.52`, `0623452552`, `06/23/45/25/52`, `06 23 45 25 52`, `+33 6 23 45 25 52`, `+33 (0)6…`, `0033 6…`. Un début ou une fin de numéro suffit (`06 23 45`, `25 52`). Même chose pour les numéros étrangers (`+32 470…` ou `0470…`) et d'outre-mer.
 - **Filtres :** prénom, nom (une partie suffit, sans accents), sexe (Messieurs ou Dames, déduit du tableau), plage de classements (de 30/1 à 15/2, par exemple), tableau, club, statut, joueurs sans portable. Les filtres se combinent ; le bouton indique combien sont actifs.
 - **Tri :** nom, prénom, classement, club.
-- **Sélection multiple :** pour écrire un e-mail groupé (destinataires en copie cachée) à des joueurs choisis, à un tableau entier ou à toute la liste filtrée.
+- **Sélection multiple :** pour envoyer un SMS ou écrire un e-mail groupé (destinataires en copie cachée) à des joueurs choisis, à un tableau entier ou à toute la liste filtrée.
 
 ### 4.3 Fiche joueur
 - Toutes les données de l'export, les plus utiles en premier.
-- Boutons `Appeler` et `E-mail`. Un appui sur le numéro le copie.
+- Boutons `Appeler`, `SMS` et `E-mail`. Un appui sur le numéro le copie.
 
-## 5. Données personnelles (RGPD)
+## 5. SMS
+
+Les SMS partent de l'application Messages du téléphone, depuis le numéro et le forfait du juge-arbitre : ni compte, ni service extérieur, et les joueurs peuvent répondre. USPTJA prépare les numéros et le texte ; l'utilisateur appuie sur « Envoyer ».
+
+- **Groupé :** un même texte pour tous les joueurs sélectionnés (sans les numéros fixes ou absents, qui sont signalés). Les joueurs sont répartis en paquets de 20 destinataires au plus, un SMS par paquet. Sur Android, Messages doit être réglé sur l'envoi individuel des messages de groupe, pour que chacun reçoive un SMS normal sans voir les autres.
+- **Personnalisé, un par un :** le texte contient des données du joueur, insérées par des boutons : `{prénom}`, `{nom}`, `{civilité}`, `{classement}`, `{club}`, `{tableau}`, `{tournoi}`. L'écran montre le message réel de chaque joueur et ouvre Messages pour lui ; au retour, le joueur suivant s'affiche. Une donnée vide ou un nom mal orthographié sont signalés.
+- **Brouillon :** le texte en cours est gardé sur l'appareil, par tournoi.
+- **Sur PC :** le lien n'ouvre que l'application de SMS de Windows reliée au téléphone ; l'usage prévu est sur téléphone.
+
+## 6. Données personnelles (RGPD)
 
 - Les données des joueurs restent sur l'appareil. Elles ne sont envoyées à aucun serveur.
 - Les données servent uniquement à l'organisation du tournoi.
 - Un bouton supprime toutes les données d'un tournoi, un autre celles de tous les tournois.
 - Quand un tournoi est terminé depuis un certain temps (30 jours par défaut), l'application propose de supprimer ses données.
 
-## 6. Technique
+## 7. Technique
 
 - **Base locale (Dexie) :** tournois, joueurs, réglages. La version 2 de la base supprime les messages types, l'historique des SMS et la clé httpSMS des installations existantes.
-- **Tests (Vitest) :** lecture des fichiers Moja, normalisation des numéros, recherche, filtres, liens e-mail.
+- **Tests (Vitest) :** lecture des fichiers Moja, normalisation des numéros, recherche, filtres, liens SMS et e-mail, texte personnalisé.
 - **Hébergement :** comme USPTA (GitHub Pages).

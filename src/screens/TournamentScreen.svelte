@@ -80,6 +80,11 @@
   const selectedPlayers = $derived(players.filter((p) => selected.has(p.id)));
   const selectedEmails = $derived([...new Set(selectedPlayers.map((p) => p.email).filter(Boolean))]);
 
+  /** Joueurs sélectionnés joignables par SMS (portable valide). */
+  const selectedMobiles = $derived(selectedPlayers.filter((p) => p.phone && p.phone.kind !== 'fixed').length);
+  function sms() {
+    push({ name: 'sms', tournamentId: id, playerIds: selectedPlayers.map((p) => p.id) });
+  }
   function email() {
     location.href = mailLink(selectedEmails, tournament?.name ?? '');
   }
@@ -245,9 +250,8 @@
 
       {#if selecting}
         <div class="bottombar">
-          <button class="primary" disabled={!selectedEmails.length} onclick={email}>
-            E-mail ({selectedEmails.length} adresse{selectedEmails.length > 1 ? 's' : ''})
-          </button>
+          <button class="primary" disabled={!selectedMobiles} onclick={sms}>SMS ({selectedMobiles})</button>
+          <button disabled={!selectedEmails.length} onclick={email}>E-mail ({selectedEmails.length})</button>
         </div>
       {/if}
   {/if}
