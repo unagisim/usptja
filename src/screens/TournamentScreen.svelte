@@ -15,7 +15,8 @@
   import { byRanking } from '../lib/ranking';
   import { mailLink } from '../lib/sms';
   import { back, push } from '../lib/state.svelte';
-  import { fold, matchesWords } from '../lib/text';
+  import { matchesPlayer, phoneKeys } from '../lib/search';
+  import { fold } from '../lib/text';
   import Sheet from '../components/Sheet.svelte';
   import MessageList from '../components/MessageList.svelte';
 
@@ -50,9 +51,11 @@
   const statuses = $derived([...new Set(players.flatMap((p) => p.entries.map((e) => e.status)).filter(Boolean))].sort());
 
   const nameKey = (p: Player) => fold(`${p.lastName} ${p.firstName}`);
+  /** Formes de chaque numéro, calculées une fois pour la recherche. */
+  const keys = $derived(new Map(players.map((p) => [p.id, phoneKeys(p)])));
   const filtered = $derived(
     players
-      .filter((p) => matchesWords(`${p.lastName} ${p.firstName} ${p.licence} ${p.club} ${p.ranking}`, query))
+      .filter((p) => matchesPlayer(p, query, keys.get(p.id)))
       .filter((p) => !event || eventsOf(p).includes(event))
       .filter((p) => !club || p.club === club)
       .filter((p) => !status || p.entries.some((e) => e.status === status))
@@ -150,7 +153,7 @@
 
     {#if tab === 'players'}
       <div class="row search">
-        <input type="search" bind:value={query} placeholder="Nom, prénom, licence, club…" aria-label="Rechercher un joueur" autocomplete="off" />
+        <input type="search" bind:value={query} placeholder="Nom, téléphone, licence, club…" aria-label="Rechercher un joueur" autocomplete="off" />
         <button class="ghost" aria-expanded={showFilters} onclick={() => (showFilters = !showFilters)}>
           Filtres{activeFilters ? ` (${activeFilters})` : ''}
         </button>

@@ -73,7 +73,8 @@ Cadre de la V1 :
 
 ### 4.2 Joueurs
 - **Liste :** nom, prénom, classement, club, épreuves. Une icône signale un joueur sans téléphone.
-- **Recherche :** sans tenir compte des accents ni des majuscules, sur le nom, le prénom, la licence et le club.
+- **Recherche :** sans tenir compte des accents ni des majuscules, sur le nom, le prénom, la licence, le club et le classement.
+- **Recherche par téléphone :** un numéro se retrouve quelle que soit la façon dont il est écrit, dans la recherche comme dans Moja : `06.23.45.25.52`, `0623452552`, `06/23/45/25/52`, `06 23 45 25 52`, `+33 6 23 45 25 52`, `+33 (0)6…`, `0033 6…`. Un début ou une fin de numéro suffit (`06 23 45`, `25 52`). Même chose pour les numéros étrangers (`+32 470…` ou `0470…`) et d'outre-mer.
 - **Filtres :** épreuve, club, classement, joueurs sans téléphone.
 - **Tri :** nom, classement, club.
 - **Sélection multiple :** pour envoyer un SMS groupé à des joueurs choisis, à une épreuve entière ou à toute la liste filtrée.
