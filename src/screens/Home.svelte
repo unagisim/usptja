@@ -24,6 +24,20 @@
     return `importé le ${new Date(t.importedAt).toLocaleDateString('fr-FR')}`;
   }
 
+  /** Tournoi dont la suppression attend une confirmation. */
+  let confirmId = $state<string | null>(null);
+  let deleteError = $state('');
+  async function remove(id: string) {
+    deleteError = '';
+    try {
+      await deleteTournament(id);
+      confirmId = null;
+      await load();
+    } catch {
+      deleteError = 'La suppression a échoué. Réessayez.';
+    }
+  }
+
   let purging = $state(false);
   async function purge() {
     for (const t of stale) await deleteTournament(t.id);
@@ -68,11 +82,36 @@
 
   {#if tournaments.length}
     <h2>Tournois</h2>
+    {#if deleteError}<p class="error" role="alert">{deleteError}</p>{/if}
     {#each tournaments as t (t.id)}
-      <button class="item" onclick={() => push({ name: 'tournament', id: t.id })}>
-        <strong>{t.name}</strong>
-        <span class="muted">{dates(t)} · {counts[t.id] ?? '…'} joueurs</span>
-      </button>
+      <div class="line" class:confirming={confirmId === t.id}>
+        <button class="item" onclick={() => push({ name: 'tournament', id: t.id })}>
+          <strong>{t.name}</strong>
+          <span class="muted">{dates(t)} · {counts[t.id] ?? '…'} joueurs</span>
+        </button>
+        {#if confirmId === t.id}
+          <div class="confirm" role="alertdialog" aria-label="Confirmer la suppression">
+            <span>Supprimer définitivement « {t.name} » et ses {counts[t.id] ?? ''} joueurs ? Cette action est irréversible.</span>
+            <div class="grid2">
+              <button onclick={() => (confirmId = null)}>Annuler</button>
+              <button class="danger" onclick={() => remove(t.id)}>Supprimer</button>
+            </div>
+          </div>
+        {:else}
+          <button class="trash" aria-label="Supprimer le tournoi {t.name}" title="Supprimer" onclick={() => (confirmId = t.id)}>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
+              ><path
+                d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+            >
+          </button>
+        {/if}
+      </div>
     {/each}
   {:else}
     <div class="card stack">
@@ -126,6 +165,45 @@
   .wide {
     width: 100%;
     margin-top: 12px;
+  }
+  .line {
+    display: flex;
+    gap: 6px;
+    align-items: stretch;
+    margin-bottom: 8px;
+  }
+  .line .item {
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 0;
+  }
+  .line.confirming {
+    flex-direction: column;
+  }
+  .trash {
+    flex: none;
+    width: 48px;
+    padding: 0;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .confirm {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+  }
+  /* Sur le fond rouge pâle de la confirmation, le bouton Supprimer est en rouge plein. */
+  .confirm .danger {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: var(--danger-bg);
   }
   .version {
     font-size: 13px;

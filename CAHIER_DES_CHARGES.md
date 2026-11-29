@@ -1,6 +1,6 @@
 # Cahier des charges : USPTJA, assistant du juge-arbitre
 
-Version 0.2 du 29/11/2026.
+Version 1.0 du 29/11/2026.
 
 ## 1. Vision
 
@@ -68,7 +68,7 @@ Cadre de la V1 :
 
 ### 4.1 Tournois
 - Liste des tournois importés : nom, dates, nombre de joueurs.
-- Actions : ouvrir, modifier le nom et les dates, mettre à jour par un nouvel import, supprimer.
+- Actions : ouvrir, modifier le nom et les dates, mettre à jour par un nouvel import, supprimer (bouton corbeille sur l'accueil, ou menu ⋯ du tournoi ; suppression confirmée, irréversible).
 
 ### 4.2 Joueurs
 - **Liste :** nom, prénom, classement, club, téléphone, tableaux. Un numéro absent, invalide ou fixe est signalé en rouge. Quand le joueur a un commentaire, un aperçu 💬 de deux lignes au plus s'affiche sur fond jaune.
