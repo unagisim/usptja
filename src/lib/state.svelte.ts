@@ -21,9 +21,6 @@ function applyTheme(): void {
   else document.documentElement.setAttribute('data-theme', t);
 }
 
-/** httpSMS est prêt quand la clé et le numéro d'envoi sont renseignés. */
-export const httpSmsReady = () => !!app.settings.httpsmsKey.trim() && !!app.settings.httpsmsFrom.trim();
-
 // --- Navigation : une pile d'écrans ; le bouton retour d'Android revient à l'écran précédent. ---
 
 export type Route =
@@ -31,8 +28,6 @@ export type Route =
   | { name: 'import'; tournamentId?: string }
   | { name: 'tournament'; id: string }
   | { name: 'player'; id: string }
-  | { name: 'compose'; tournamentId: string; playerIds: string[] }
-  | { name: 'templates' }
   | { name: 'settings' };
 
 export const nav = $state({ stack: [{ name: 'home' }] as Route[] });

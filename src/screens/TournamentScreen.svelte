@@ -1,41 +1,27 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import {
-    deleteTournament,
-    getTournament,
-    listPlayers,
-    messagesOfTournament,
-    updateTournament,
-    type Player,
-    type SentMessage,
-    type Tournament,
-  } from '../lib/db';
-  import { amounts, eventsOf } from '../lib/moja';
+  import { deleteTournament, getTournament, listPlayers, updateTournament, type Player, type Tournament } from '../lib/db';
+  import { eventsOf } from '../lib/moja';
   import { formatPhone } from '../lib/phone';
   import { byRanking, rankValue } from '../lib/ranking';
-  import { mailLink } from '../lib/sms';
+  import { mailLink } from '../lib/mail';
   import { back, push } from '../lib/state.svelte';
   import { matchesPlayer, phoneKeys } from '../lib/search';
   import { activeCount, emptyFilters, matchesFilters, rankingOf, sexOf, type Filters } from '../lib/filters';
   import { fold } from '../lib/text';
   import Sheet from '../components/Sheet.svelte';
-  import MessageList from '../components/MessageList.svelte';
 
   let { id }: { id: string } = $props();
 
   let tournament = $state<Tournament | null>(null);
   let players = $state<Player[]>([]);
-  let messages = $state<SentMessage[]>([]);
   let loaded = $state(false);
 
   onMount(async () => {
     tournament = (await getTournament(id)) ?? null;
     players = await listPlayers(id);
-    messages = await messagesOfTournament(id);
     loaded = true;
   });
-
-  let tab = $state<'players' | 'messages'>('players');
 
   // --- Recherche, filtres, tri ---
   let query = $state('');
@@ -94,9 +80,6 @@
   const selectedPlayers = $derived(players.filter((p) => selected.has(p.id)));
   const selectedEmails = $derived([...new Set(selectedPlayers.map((p) => p.email).filter(Boolean))]);
 
-  function sms() {
-    push({ name: 'compose', tournamentId: id, playerIds: selectedPlayers.map((p) => p.id) });
-  }
   function email() {
     location.href = mailLink(selectedEmails, tournament?.name ?? '');
   }
@@ -142,12 +125,6 @@
   {#if loaded && !tournament}
     <p>Ce tournoi n'existe plus.</p>
   {:else if tournament}
-    <div class="seg tabs">
-      <button aria-pressed={tab === 'players'} onclick={() => (tab = 'players')}>Joueurs ({players.length})</button>
-      <button aria-pressed={tab === 'messages'} onclick={() => (tab = 'messages')}>SMS envoyés ({messages.length})</button>
-    </div>
-
-    {#if tab === 'players'}
       <div class="row search">
         <input
           type="search"
@@ -222,7 +199,6 @@
             </div>
           {/if}
           <label class="check"><input type="checkbox" bind:checked={f.noPhone} /> Sans numéro de portable</label>
-          <label class="check"><input type="checkbox" bind:checked={f.toPay} /> Reste à payer</label>
           <div>
             <label for="f-sort">Trier par</label>
             <select id="f-sort" bind:value={sort}>
@@ -259,7 +235,6 @@
             <span class="muted small">{p.club}</span>
             <span class="small">
               <span class:bad={!p.phone || p.phone.kind === 'fixed'}>{phoneText(p)}</span>
-              {#if amounts(p).remaining > 0}<span class="badge warn">reste {amounts(p).remaining} €</span>{/if}
               {#if events.length > 1}<span class="muted"> · {eventsOf(p).join(', ')}</span>{/if}
             </span>
           </button>
@@ -270,13 +245,11 @@
 
       {#if selecting}
         <div class="bottombar">
-          <button class="primary" disabled={!selected.size} onclick={sms}>SMS ({selected.size})</button>
-          <button disabled={!selectedEmails.length} onclick={email}>E-mail ({selectedEmails.length})</button>
+          <button class="primary" disabled={!selectedEmails.length} onclick={email}>
+            E-mail ({selectedEmails.length} adresse{selectedEmails.length > 1 ? 's' : ''})
+          </button>
         </div>
       {/if}
-    {:else}
-      <MessageList {messages} showPlayer />
-    {/if}
   {/if}
 </div>
 
@@ -285,7 +258,7 @@
     <button onclick={openEdit}>Modifier le nom et les dates</button>
     <button onclick={() => { menu = false; push({ name: 'import', tournamentId: id }); }}>Mettre à jour avec un nouvel export Moja</button>
     {#if confirmDelete}
-      <p class="error">Supprimer définitivement ce tournoi, ses {players.length} joueurs et l'historique de ses SMS ? Cette action est irréversible.</p>
+      <p class="error">Supprimer définitivement ce tournoi, ses {players.length} joueurs ? Cette action est irréversible.</p>
       <div class="grid2">
         <button onclick={() => (confirmDelete = false)}>Annuler</button>
         <button class="danger" onclick={remove}>Supprimer</button>
@@ -323,12 +296,6 @@
     font-size: 19px;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .tabs {
-    margin-bottom: 12px;
-  }
-  .tabs button {
-    flex: 1;
   }
   .search {
     margin-bottom: 10px;

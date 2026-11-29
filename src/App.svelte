@@ -5,8 +5,6 @@
   import ImportScreen from './screens/ImportScreen.svelte';
   import TournamentScreen from './screens/TournamentScreen.svelte';
   import PlayerScreen from './screens/PlayerScreen.svelte';
-  import ComposeScreen from './screens/ComposeScreen.svelte';
-  import TemplatesScreen from './screens/TemplatesScreen.svelte';
   import SettingsScreen from './screens/SettingsScreen.svelte';
 
   onMount(initNav);
@@ -23,10 +21,6 @@
     <TournamentScreen id={route.id} />
   {:else if route.name === 'player'}
     <PlayerScreen id={route.id} />
-  {:else if route.name === 'compose'}
-    <ComposeScreen tournamentId={route.tournamentId} playerIds={route.playerIds} />
-  {:else if route.name === 'templates'}
-    <TemplatesScreen />
   {:else}
     <SettingsScreen />
   {/if}

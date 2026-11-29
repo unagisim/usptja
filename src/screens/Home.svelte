@@ -51,7 +51,7 @@
   {#if stale.length}
     <div class="notice stack" role="status">
       {#if purging}
-        <span>Supprimer définitivement les joueurs et l'historique des SMS de : {stale.map((t) => t.name).join(', ')} ?</span>
+        <span>Supprimer définitivement les joueurs de : {stale.map((t) => t.name).join(', ')} ?</span>
         <div class="grid2">
           <button onclick={() => (purging = false)}>Annuler</button>
           <button class="danger" onclick={purge}>Supprimer</button>
@@ -81,8 +81,6 @@
       <p>Importez ensuite ce fichier ici. Les données restent sur cet appareil.</p>
     </div>
   {/if}
-
-  <button class="wide" onclick={() => push({ name: 'templates' })}>Messages types</button>
 
   {#if pwa.canInstall}
     <button class="wide" onclick={install}>Installer l'application sur l'écran d'accueil</button>

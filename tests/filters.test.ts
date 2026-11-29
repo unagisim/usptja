@@ -84,6 +84,6 @@ describe('filtres', () => {
 
   it('compte les filtres actifs', () => {
     expect(activeCount(emptyFilters())).toBe(0);
-    expect(activeCount({ ...emptyFilters(), firstName: 'a', rankFrom: '30', rankTo: '15', sex: 'F', toPay: true })).toBe(4);
+    expect(activeCount({ ...emptyFilters(), firstName: 'a', rankFrom: '30', rankTo: '15', sex: 'F', noPhone: true })).toBe(4);
   });
 });

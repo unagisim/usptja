@@ -111,7 +111,7 @@
         <ul>
           {#each noPhone as p (p.key)}<li>{full(p)} : <span class="badge warn">pas de numéro</span></li>{/each}
           {#each badPhone as p (p.key)}<li>{full(p)} : <span class="badge bad">numéro invalide</span> « {p.phoneRaw} »</li>{/each}
-          {#each fixedPhone as p (p.key)}<li>{full(p)} : <span class="badge warn">numéro fixe, pas de SMS</span></li>{/each}
+          {#each fixedPhone as p (p.key)}<li>{full(p)} : <span class="badge warn">numéro fixe</span></li>{/each}
         </ul>
       {:else}
         <p>Tous les joueurs ont un numéro de portable valide.</p>
@@ -134,7 +134,6 @@
         {#if diff.removed.length}
           <h3>{diff.removed.length} retiré{diff.removed.length > 1 ? 's' : ''}</h3>
           <p>{diff.removed.map(full).join(', ')}</p>
-          <p class="muted">Leur historique de SMS reste consultable dans le tournoi.</p>
         {/if}
         {#if diff.changed.length}
           <h3>{diff.changed.length} modifié{diff.changed.length > 1 ? 's' : ''}</h3>

@@ -236,10 +236,10 @@ export function parseMoja(rows: Rows): ImportResult {
 }
 
 /** Totaux d'un joueur, toutes épreuves confondues. */
-export function amounts(p: Pick<PlayerData, 'entries'>): { paid: number; due: number; remaining: number } {
+export function amounts(p: Pick<PlayerData, 'entries'>): { paid: number; due: number } {
   const paid = p.entries.reduce((s, e) => s + (e.amountPaid ?? 0), 0);
   const due = p.entries.reduce((s, e) => s + (e.amountDue ?? 0), 0);
-  return { paid, due, remaining: Math.max(0, Math.round((due - paid) * 100) / 100) };
+  return { paid, due };
 }
 
 export const eventsOf = (p: Pick<PlayerData, 'entries'>) => p.entries.map((e) => e.event).filter(Boolean);
@@ -259,7 +259,7 @@ const COMPARED: [string, (p: PlayerData) => string][] = [
   ['Club', (p) => p.club],
   ['Épreuves', (p) => eventsOf(p).join(', ')],
   ['Statut', (p) => p.entries.map((e) => e.status).join(', ')],
-  ['Paiement', (p) => JSON.stringify(amounts(p))],
+  ['Montants', (p) => JSON.stringify(amounts(p))],
   ['Commentaires', (p) => p.comments],
 ];
 

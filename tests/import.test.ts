@@ -89,7 +89,7 @@ describe('import Moja', () => {
     expect(result.players).toHaveLength(2);
     const paul = result.players.find((p) => p.firstName === 'Paul')!;
     expect(paul.entries.map((e) => e.event)).toEqual(['Simple Messieurs Senior', 'Double Messieurs Senior']);
-    expect(amounts(paul)).toEqual({ paid: 10, due: 32, remaining: 22 });
+    expect(amounts(paul)).toEqual({ paid: 10, due: 32 });
     expect(paul.ranking).toBe('15/2');
     expect(result.events).toEqual(['Double Messieurs Senior', 'Simple Dames Senior', 'Simple Messieurs Senior']);
   });
@@ -139,6 +139,6 @@ describe('import Moja', () => {
     expect(d.added.map((p) => p.lastName)).toEqual(['NOUVEAU']);
     expect(d.removed.map((p) => p.lastName)).toEqual(['MARTIN']);
     expect(d.changed).toHaveLength(1);
-    expect(d.changed[0].fields).toEqual(expect.arrayContaining(['Téléphone', 'Épreuves', 'Paiement']));
+    expect(d.changed[0].fields).toEqual(expect.arrayContaining(['Téléphone', 'Épreuves', 'Montants']));
   });
 });

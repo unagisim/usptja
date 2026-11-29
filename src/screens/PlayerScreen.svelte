@@ -1,27 +1,23 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { getPlayer, messagesOfPlayer, type Player, type SentMessage } from '../lib/db';
+  import { getPlayer, type Player } from '../lib/db';
   import { amounts } from '../lib/moja';
   import { formatPhone } from '../lib/phone';
-  import { mailLink } from '../lib/sms';
-  import { back, push } from '../lib/state.svelte';
+  import { mailLink } from '../lib/mail';
+  import { back } from '../lib/state.svelte';
   import { euros } from '../lib/text';
-  import MessageList from '../components/MessageList.svelte';
 
   let { id }: { id: string } = $props();
 
   let player = $state<Player | null>(null);
-  let messages = $state<SentMessage[]>([]);
   let loaded = $state(false);
 
   onMount(async () => {
     player = (await getPlayer(id)) ?? null;
-    messages = await messagesOfPlayer(id);
     loaded = true;
   });
 
   const money = $derived(player ? amounts(player) : null);
-  const canSms = $derived(!!player?.phone && player.phone.kind !== 'fixed');
 
   let copied = $state(false);
   async function copyPhone() {
@@ -50,7 +46,7 @@
         {#if player.phone}
           <button class="link" onclick={copyPhone} title="Copier le numéro">{formatPhone(player.phone.e164)}</button>
           {#if copied}<span class="badge">copié</span>{/if}
-          {#if player.phone.kind === 'fixed'}<span class="badge warn">fixe : pas de SMS</span>{/if}
+          {#if player.phone.kind === 'fixed'}<span class="badge">fixe</span>{/if}
           {#if player.phone.country !== 'FR'}<span class="badge">{player.phone.country}</span>{/if}
         {:else if player.phoneRaw}
           <span class="error">Numéro invalide : « {player.phoneRaw} »</span>
@@ -60,7 +56,6 @@
       </div>
       <div class="actions">
         <a class="btn primary" class:off={!player.phone} href={player.phone ? `tel:${player.phone.e164}` : undefined}>Appeler</a>
-        <button class="primary" disabled={!canSms} onclick={() => push({ name: 'compose', tournamentId: player!.tournamentId, playerIds: [player!.id] })}>SMS</button>
         <a class="btn" class:off={!player.email} href={player.email ? mailLink([player.email]) : undefined}>E-mail</a>
       </div>
       {#if player.email}<p class="muted small">{player.email}</p>{/if}
@@ -73,11 +68,8 @@
         <dt>Licence</dt><dd>{player.licence || '—'}{player.licenceYear ? ` (${player.licenceYear})` : ''}</dd>
         <dt>Naissance</dt><dd>{player.birthDate || '—'}{player.ageCategory ? ` · ${player.ageCategory}` : ''}</dd>
         {#if money}
-          <dt>Paiement</dt>
-          <dd>
-            {euros(money.paid)} payés sur {euros(money.due)}
-            {#if money.remaining > 0}<span class="badge warn">reste {euros(money.remaining)}</span>{/if}
-          </dd>
+          <dt>Montant payé</dt><dd>{euros(money.paid)}</dd>
+          <dt>Montant dû</dt><dd>{euros(money.due)}</dd>
         {/if}
         {#each Object.entries(player.extra) as [k, v] (k)}
           {#if v}<dt>{k}</dt><dd>{v}</dd>{/if}
@@ -105,9 +97,6 @@
         <p class="comments">{player.comments}</p>
       </div>
     {/if}
-
-    <h2>SMS envoyés</h2>
-    <MessageList {messages} />
   {/if}
 </div>
 
@@ -132,7 +121,7 @@
   }
   .actions {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
   }
   .btn {

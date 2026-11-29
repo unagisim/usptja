@@ -1,6 +1,6 @@
 // Filtres de la liste des joueurs d'un tournoi.
 
-import { amounts, eventsOf, type PlayerData } from './moja';
+import { eventsOf, type PlayerData } from './moja';
 import { normalizeRanking, rankValue } from './ranking';
 import { fold } from './text';
 
@@ -19,7 +19,6 @@ export interface Filters {
   sex: Sex;
   status: string;
   noPhone: boolean;
-  toPay: boolean;
 }
 
 export const emptyFilters = (): Filters => ({
@@ -32,15 +31,13 @@ export const emptyFilters = (): Filters => ({
   sex: '',
   status: '',
   noPhone: false,
-  toPay: false,
 });
 
 /** Nombre de filtres actifs (la plage de classements compte pour un). */
 export function activeCount(f: Filters): number {
   return (
     [f.firstName.trim(), f.lastName.trim(), f.rankFrom || f.rankTo, f.event, f.club, f.sex, f.status].filter(Boolean).length +
-    (f.noPhone ? 1 : 0) +
-    (f.toPay ? 1 : 0)
+    (f.noPhone ? 1 : 0)
   );
 }
 
@@ -63,6 +60,5 @@ export function matchesFilters(p: PlayerData, f: Filters): boolean {
   if (f.sex && sexOf(p) !== f.sex) return false;
   if (f.status && !p.entries.some((e) => e.status === f.status)) return false;
   if (f.noPhone && p.phone && p.phone.kind !== 'fixed') return false;
-  if (f.toPay && amounts(p).remaining <= 0) return false;
   return true;
 }

@@ -1,4 +1,4 @@
-// Stockage local (IndexedDB via Dexie). Rien ne quitte l'appareil, sauf les SMS envoyés par httpSMS.
+// Stockage local (IndexedDB via Dexie). Les données des joueurs ne quittent pas l'appareil.
 
 import Dexie, { type EntityTable } from 'dexie';
 import type { PlayerData } from './moja';
@@ -13,7 +13,7 @@ export interface Tournament {
   createdAt: number;
   importedAt: number;
   fileName: string;
-  /** Colonnes du fichier Moja non reconnues, utilisables comme variables. */
+  /** Colonnes du fichier Moja non reconnues, affichées dans la fiche du joueur. */
   extraColumns: string[];
 }
 
@@ -22,42 +22,11 @@ export interface Player extends PlayerData {
   tournamentId: string;
 }
 
-export interface Template {
-  id: string;
-  name: string;
-  body: string;
-  updatedAt: number;
-}
-
-export type Channel = 'httpsms' | 'native' | 'email';
-/** queued : accepté par httpSMS ; opened : ouvert dans l'application SMS du téléphone ; error : échec. */
-export type SendStatus = 'queued' | 'opened' | 'error';
-
-export interface SentMessage {
-  id: string;
-  tournamentId: string;
-  playerId: string;
-  playerName: string;
-  to: string;
-  body: string;
-  channel: Channel;
-  status: SendStatus;
-  error?: string;
-  /** Identifiant du message chez httpSMS. */
-  providerId?: string;
-  at: number;
-}
-
 export type Theme = 'auto' | 'light' | 'dark' | 'sun';
 
 export interface Settings {
   id: 'settings';
   theme: Theme;
-  httpsmsKey: string;
-  /** Numéro du téléphone passerelle httpSMS, au format international. */
-  httpsmsFrom: string;
-  /** Signature ajoutée en fin de message, si elle est remplie. */
-  signature: string;
   /** Délai après la fin d'un tournoi au-delà duquel on propose de supprimer ses données. */
   purgeDays: number;
 }
@@ -65,29 +34,12 @@ export interface Settings {
 export const defaultSettings = (): Settings => ({
   id: 'settings',
   theme: 'auto',
-  httpsmsKey: '',
-  httpsmsFrom: '',
-  signature: '',
   purgeDays: 30,
 });
-
-/** Exemples fournis au premier lancement. */
-export const DEFAULT_TEMPLATES: Omit<Template, 'id' | 'updatedAt'>[] = [
-  {
-    name: 'Convocation',
-    body: 'Bonjour {prénom}, votre match du tournoi {tournoi} ({épreuves}) est prévu le ... à ... Merci de confirmer votre présence par retour de SMS.',
-  },
-  {
-    name: 'Reste à payer',
-    body: "Bonjour {prénom}, il vous reste {reste à payer} à régler pour votre inscription au tournoi {tournoi}. Merci de passer à la table du juge-arbitre.",
-  },
-];
 
 class AppDB extends Dexie {
   tournaments!: EntityTable<Tournament, 'id'>;
   players!: EntityTable<Player, 'id'>;
-  templates!: EntityTable<Template, 'id'>;
-  messages!: EntityTable<SentMessage, 'id'>;
   settings!: EntityTable<Settings, 'id'>;
 
   constructor() {
@@ -99,10 +51,19 @@ class AppDB extends Dexie {
       messages: 'id, tournamentId, playerId, at',
       settings: 'id',
     });
-    this.on('populate', (tx) => {
-      const now = Date.now();
-      void tx.table('templates').bulkAdd(DEFAULT_TEMPLATES.map((t, i) => ({ ...t, id: uid(), updatedAt: now - i })));
-    });
+    // Version 2 : envoi de SMS abandonné ; messages types et historique des envois supprimés.
+    this.version(2)
+      .stores({ templates: null, messages: null })
+      .upgrade((tx) =>
+        tx
+          .table('settings')
+          .toCollection()
+          .modify((s: Record<string, unknown>) => {
+            delete s.httpsmsKey;
+            delete s.httpsmsFrom;
+            delete s.signature;
+          }),
+      );
   }
 }
 
@@ -139,10 +100,7 @@ export async function createTournament(
   return id;
 }
 
-/**
- * Remplace les joueurs d'un tournoi par un nouvel import. Un joueur déjà présent garde son
- * identifiant, et donc son historique de SMS.
- */
+/** Remplace les joueurs d'un tournoi par un nouvel import. Un joueur déjà présent garde son identifiant. */
 export async function reimportTournament(
   id: string,
   patch: Pick<Tournament, 'fileName' | 'extraColumns'>,
@@ -161,44 +119,25 @@ export async function updateTournament(id: string, patch: Partial<Pick<Tournamen
   await db.tournaments.update(id, plain(patch));
 }
 
-/** Supprime un tournoi, ses joueurs et l'historique de ses SMS. */
+/** Supprime un tournoi et ses joueurs. */
 export async function deleteTournament(id: string): Promise<void> {
-  await db.transaction('rw', db.tournaments, db.players, db.messages, async () => {
+  await db.transaction('rw', db.tournaments, db.players, async () => {
     await db.players.where('tournamentId').equals(id).delete();
-    await db.messages.where('tournamentId').equals(id).delete();
     await db.tournaments.delete(id);
   });
 }
 
-/** Tournois terminés depuis plus de `days` jours. */
+/** Supprime tous les tournois et tous les joueurs (les réglages sont conservés). */
+export async function deleteAllTournaments(): Promise<void> {
+  await db.transaction('rw', db.tournaments, db.players, async () => {
+    await db.players.clear();
+    await db.tournaments.clear();
+  });
+}
+
+/** Tournoi terminé depuis plus de `days` jours. */
 export function isStale(t: Tournament, days: number, now = Date.now()): boolean {
   const end = t.endDate || t.startDate;
   if (!end) return now - t.importedAt > (days + 60) * 86400000;
   return now - new Date(`${end}T23:59:59`).getTime() > days * 86400000;
 }
-
-// --- Messages types ---
-
-export const listTemplates = () => db.templates.orderBy('updatedAt').reverse().toArray();
-
-export async function saveTemplate(t: Omit<Template, 'updatedAt' | 'id'> & { id?: string }): Promise<string> {
-  const id = t.id ?? uid();
-  await db.templates.put(plain({ ...t, id, updatedAt: Date.now() }));
-  return id;
-}
-
-export const deleteTemplate = (id: string) => db.templates.delete(id);
-
-// --- Historique des envois ---
-
-export async function logMessage(m: Omit<SentMessage, 'id' | 'at'>): Promise<SentMessage> {
-  const full = plain({ ...m, id: uid(), at: Date.now() });
-  await db.messages.add(full);
-  return full;
-}
-
-export const messagesOfPlayer = (playerId: string) =>
-  db.messages.where('playerId').equals(playerId).reverse().sortBy('at');
-
-export const messagesOfTournament = (tournamentId: string) =>
-  db.messages.where('tournamentId').equals(tournamentId).reverse().sortBy('at');
