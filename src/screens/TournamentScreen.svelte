@@ -9,6 +9,7 @@
   import { matchesPlayer, phoneKeys } from '../lib/search';
   import { activeCount, emptyFilters, matchesFilters, rankingOf, sexOf, type Filters } from '../lib/filters';
   import { fold } from '../lib/text';
+  import { commentPreview } from '../lib/comments';
   import Sheet from '../components/Sheet.svelte';
 
   let { id }: { id: string } = $props();
@@ -204,6 +205,7 @@
             </div>
           {/if}
           <label class="check"><input type="checkbox" bind:checked={f.noPhone} /> Sans numéro de portable</label>
+          <label class="check"><input type="checkbox" bind:checked={f.withComment} /> Avec un commentaire</label>
           <div>
             <label for="f-sort">Trier par</label>
             <select id="f-sort" bind:value={sort}>
@@ -242,6 +244,9 @@
               <span class:bad={!p.phone || p.phone.kind === 'fixed'}>{phoneText(p)}</span>
               {#if events.length > 1}<span class="muted"> · {eventsOf(p).join(', ')}</span>{/if}
             </span>
+            {#if p.comments}
+              <span class="comment" title={p.comments}>💬 {commentPreview(p.comments)}</span>
+            {/if}
           </button>
         </div>
       {:else}
@@ -342,6 +347,21 @@
   }
   .small {
     font-size: 14px;
+  }
+  /* Aperçu du commentaire Moja, sur deux lignes au plus. */
+  .comment {
+    width: 100%;
+    font-size: 13px;
+    color: var(--warn);
+    background: var(--warn-bg);
+    border-radius: 8px;
+    padding: 3px 8px;
+    margin-top: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
   .bad {
     color: var(--danger);

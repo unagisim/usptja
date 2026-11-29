@@ -19,6 +19,8 @@ export interface Filters {
   sex: Sex;
   status: string;
   noPhone: boolean;
+  /** Seulement les joueurs dont le champ Commentaires de Moja est renseigné. */
+  withComment: boolean;
 }
 
 export const emptyFilters = (): Filters => ({
@@ -31,13 +33,15 @@ export const emptyFilters = (): Filters => ({
   sex: '',
   status: '',
   noPhone: false,
+  withComment: false,
 });
 
 /** Nombre de filtres actifs (la plage de classements compte pour un). */
 export function activeCount(f: Filters): number {
   return (
     [f.firstName.trim(), f.lastName.trim(), f.rankFrom || f.rankTo, f.event, f.club, f.sex, f.status].filter(Boolean).length +
-    (f.noPhone ? 1 : 0)
+    (f.noPhone ? 1 : 0) +
+    (f.withComment ? 1 : 0)
   );
 }
 
@@ -60,5 +64,6 @@ export function matchesFilters(p: PlayerData, f: Filters): boolean {
   if (f.sex && sexOf(p) !== f.sex) return false;
   if (f.status && !p.entries.some((e) => e.status === f.status)) return false;
   if (f.noPhone && p.phone && p.phone.kind !== 'fixed') return false;
+  if (f.withComment && !p.comments.trim()) return false;
   return true;
 }

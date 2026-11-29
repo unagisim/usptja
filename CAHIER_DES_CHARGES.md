@@ -54,8 +54,9 @@ Cadre de la V1 :
 | Montant payé, Montant dû | fiche (affichage seul) |
 | Date d'inscription, Inscription en ligne, Statut inscription | fiche, filtre sur le statut |
 | Adresse mail | e-mail |
-| Commentaires | fiche (texte sur plusieurs lignes) |
+| Commentaires | liste (aperçu 💬), fiche (mis en avant), filtre, recherche |
 
+- **Commentaires :** Moja les écrit sous la forme « (Auteur: texte) », sur une ou plusieurs lignes ; l'auteur est le joueur (à l'inscription) ou le juge-arbitre. L'application sépare l'auteur et le texte, et garde les retours à la ligne.
 - **Autres colonnes :** si Moja en ajoute, elles sont conservées et affichées dans la fiche.
 - **Joueur inscrit dans plusieurs épreuves :** un seul joueur, identifié par son numéro de licence, avec la liste de ses épreuves.
 - **Numéros de téléphone :** ils sont normalisés au format international. Les numéros français sont reconnus sous toutes leurs formes (`06…`, `+336…`, `336…`, `3306…`), comme les numéros étrangers écrits avec leur indicatif (`+32…`, `0032…`) et les numéros d'outre-mer. Un numéro absent, invalide ou fixe est signalé.
@@ -70,16 +71,16 @@ Cadre de la V1 :
 - Actions : ouvrir, modifier le nom et les dates, mettre à jour par un nouvel import, supprimer.
 
 ### 4.2 Joueurs
-- **Liste :** nom, prénom, classement, club, téléphone, tableaux. Un numéro absent, invalide ou fixe est signalé en rouge.
-- **Recherche :** sans tenir compte des accents ni des majuscules, sur le nom, le prénom, la licence, le club, le tableau (épreuve) et le sexe (« dames », « femme », « messieurs », « homme »). Plusieurs mots se combinent : « dames 15/2 ».
+- **Liste :** nom, prénom, classement, club, téléphone, tableaux. Un numéro absent, invalide ou fixe est signalé en rouge. Quand le joueur a un commentaire, un aperçu 💬 de deux lignes au plus s'affiche sur fond jaune.
+- **Recherche :** sans tenir compte des accents ni des majuscules, sur le nom, le prénom, la licence, le club, le tableau (épreuve), les commentaires et le sexe (« dames », « femme », « messieurs », « homme »). Plusieurs mots se combinent : « dames 15/2 ».
 - **Recherche par classement :** un classement tapé seul désigne exactement ce classement : « 30 » trouve les 30, pas les 30/1 ; « NC » trouve les non classés.
 - **Recherche par téléphone :** un numéro se retrouve quelle que soit la façon dont il est écrit, dans la recherche comme dans Moja : `06.23.45.25.52`, `0623452552`, `06/23/45/25/52`, `06 23 45 25 52`, `+33 6 23 45 25 52`, `+33 (0)6…`, `0033 6…`. Un début ou une fin de numéro suffit (`06 23 45`, `25 52`). Même chose pour les numéros étrangers (`+32 470…` ou `0470…`) et d'outre-mer.
-- **Filtres :** prénom, nom (une partie suffit, sans accents), sexe (Messieurs ou Dames, déduit du tableau), plage de classements (de 30/1 à 15/2, par exemple), tableau, club, statut, joueurs sans portable. Les filtres se combinent ; le bouton indique combien sont actifs.
+- **Filtres :** prénom, nom (une partie suffit, sans accents), sexe (Messieurs ou Dames, déduit du tableau), plage de classements (de 30/1 à 15/2, par exemple), tableau, club, statut, joueurs sans portable, joueurs avec un commentaire. Les filtres se combinent ; le bouton indique combien sont actifs.
 - **Tri :** nom, prénom, classement, club.
 - **Sélection multiple :** pour envoyer un SMS ou écrire un e-mail groupé (destinataires en copie cachée) à des joueurs choisis, à un tableau entier ou à toute la liste filtrée.
 
 ### 4.3 Fiche joueur
-- Toutes les données de l'export, les plus utiles en premier.
+- Toutes les données de l'export, les plus utiles en premier. Le commentaire, quand il existe, est affiché juste sous les contacts, sur fond jaune, avec son auteur.
 - Boutons `Appeler`, `SMS` et `E-mail`. Un appui sur le numéro le copie.
 
 ## 5. SMS

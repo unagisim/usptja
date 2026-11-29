@@ -82,6 +82,12 @@ describe('filtres', () => {
     expect(filter({ sex: 'M', club: 'TC EXEMPLE' })).toEqual(['DUPONT', 'PETIT']);
   });
 
+  it('avec un commentaire, et recherche dans les commentaires', () => {
+    const withComment = players.map((p) => (p.lastName === 'LEROY' ? { ...p, comments: '(François LEROY: Libre le samedi)' } : p));
+    expect(names(withComment.filter((p) => matchesFilters(p, { ...emptyFilters(), withComment: true })))).toEqual(['LEROY']);
+    expect(names(withComment.filter((p) => matchesPlayer(p, 'samedi')))).toEqual(['LEROY']);
+  });
+
   it('compte les filtres actifs', () => {
     expect(activeCount(emptyFilters())).toBe(0);
     expect(activeCount({ ...emptyFilters(), firstName: 'a', rankFrom: '30', rankTo: '15', sex: 'F', noPhone: true })).toBe(4);

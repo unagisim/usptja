@@ -40,10 +40,10 @@ export function numericQuery(query: string): string | null {
 /** Mots qui désignent le sexe du joueur dans la recherche. */
 const SEX_WORDS: Record<string, string> = { 'M.': 'messieurs homme hommes masculin', Mme: 'dames dame femme femmes feminin' };
 
-/** Texte dans lequel on cherche : identité, licence, club, tableaux (épreuves) et sexe. */
+/** Texte dans lequel on cherche : identité, licence, club, tableaux (épreuves), sexe et commentaires. */
 function haystack(p: PlayerData): string {
   return fold(
-    [p.lastName, p.firstName, p.licence, p.club, ...eventsOf(p), SEX_WORDS[p.civility] ?? ''].join(' '),
+    [p.lastName, p.firstName, p.licence, p.club, ...eventsOf(p), SEX_WORDS[p.civility] ?? '', p.comments].join(' '),
   );
 }
 

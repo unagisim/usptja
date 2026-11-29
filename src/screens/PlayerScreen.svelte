@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { getPlayer, getTournament, listTemplates, type Player, type Template } from '../lib/db';
   import { amounts } from '../lib/moja';
+  import { parseComments } from '../lib/comments';
   import { formatPhone } from '../lib/phone';
   import { mailLink } from '../lib/mail';
   import { render, smsLink } from '../lib/sms';
@@ -30,6 +31,7 @@
   const ready = $derived(player ? templates.map((t) => ({ t, text: render(t.body, player!, tournamentName).text })) : []);
 
   const money = $derived(player ? amounts(player) : null);
+  const comments = $derived(player ? parseComments(player.comments) : []);
 
   let copied = $state(false);
   async function copyPhone() {
@@ -74,6 +76,18 @@
       {#if player.email}<p class="muted small">{player.email}</p>{/if}
     </div>
 
+    {#if comments.length}
+      <div class="card stack comments">
+        <h2>💬 Commentaire{comments.length > 1 ? 's' : ''}</h2>
+        {#each comments as c, i (i)}
+          <div>
+            {#if c.author}<p class="author">{c.author}</p>{/if}
+            <p class="text">{c.text}</p>
+          </div>
+        {/each}
+      </div>
+    {/if}
+
     <div class="card">
       <dl>
         <dt>Classement</dt><dd>{player.ranking || '—'}</dd>
@@ -104,12 +118,6 @@
       {/each}
     </div>
 
-    {#if player.comments}
-      <div class="card">
-        <h2>Commentaires</h2>
-        <p class="comments">{player.comments}</p>
-      </div>
-    {/if}
   {/if}
 </div>
 
@@ -214,9 +222,22 @@
   .small {
     font-size: 14px;
   }
+  /* Commentaires Moja : mis en avant, juste sous les contacts. */
   .comments {
-    white-space: pre-wrap;
+    background: var(--warn-bg);
+    border-color: var(--warn-bg);
+    color: var(--warn);
+  }
+  .comments h2 {
     margin: 0;
+  }
+  .comments .author {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .comments .text {
+    white-space: pre-wrap;
+    color: var(--text);
   }
   p {
     margin: 0;
