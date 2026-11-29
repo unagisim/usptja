@@ -1,13 +1,11 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { getPlayer, getTournament, listTemplates, type Player, type Template } from '../lib/db';
-  import { amounts } from '../lib/moja';
   import { parseComments } from '../lib/comments';
   import { formatPhone } from '../lib/phone';
   import { mailLink } from '../lib/mail';
   import { render, smsLink } from '../lib/sms';
   import { back, push } from '../lib/state.svelte';
-  import { euros } from '../lib/text';
   import Sheet from '../components/Sheet.svelte';
 
   let { id }: { id: string } = $props();
@@ -30,7 +28,6 @@
   /** Messages pré-écrits remplis avec les données de ce joueur. */
   const ready = $derived(player ? templates.map((t) => ({ t, text: render(t.body, player!, tournamentName).text })) : []);
 
-  const money = $derived(player ? amounts(player) : null);
   const comments = $derived(player ? parseComments(player.comments) : []);
 
   let copied = $state(false);
@@ -94,10 +91,6 @@
         <dt>Club</dt><dd>{player.club || '—'}</dd>
         <dt>Licence</dt><dd>{player.licence || '—'}{player.licenceYear ? ` (${player.licenceYear})` : ''}</dd>
         <dt>Naissance</dt><dd>{player.birthDate || '—'}{player.ageCategory ? ` · ${player.ageCategory}` : ''}</dd>
-        {#if money}
-          <dt>Montant payé</dt><dd>{euros(money.paid)}</dd>
-          <dt>Montant dû</dt><dd>{euros(money.due)}</dd>
-        {/if}
         {#each Object.entries(player.extra) as [k, v] (k)}
           {#if v}<dt>{k}</dt><dd>{v}</dd>{/if}
         {/each}

@@ -18,11 +18,6 @@ export function matchesWords(haystack: string, query: string): boolean {
   return words.every((w) => h.includes(w));
 }
 
-/** Montant en euros : « 22 € », « 22,50 € ». */
-export function euros(n: number): string {
-  return `${n.toLocaleString('fr-FR', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })} €`;
-}
-
 export function uid(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID();
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;

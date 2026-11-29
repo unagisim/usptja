@@ -51,7 +51,7 @@ Cadre de la V1 :
 | Club | liste, recherche, filtre, tri |
 | Epreuve | tableau : liste, recherche, filtre ; le sexe (M. ou Mme) s'en déduit : « Messieurs » ou « Dames » |
 | Téléphone portable | appel, recherche |
-| Montant payé, Montant dû | fiche (affichage seul) |
+| Montant payé, Montant dû | non utilisés (lus mais pas affichés) |
 | Date d'inscription, Inscription en ligne, Statut inscription | fiche, filtre sur le statut |
 | Adresse mail | e-mail |
 | Commentaires | liste (aperçu 💬), fiche (mis en avant), filtre, recherche |
